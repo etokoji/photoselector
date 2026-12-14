@@ -2454,7 +2454,9 @@ struct SelectedPhotoPreview: View {
     let photo: PhotoItem?
     var onOpenPreview: (() -> Void)? = nil
     @Environment(PhotoSorterViewModel.self) private var viewModel
-    
+    @AppStorage("previewHistogramVisible") private var isHistogramVisible = true
+    @AppStorage("previewHistogramMode") private var histogramMode = HistogramMode.brightness
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header
@@ -2464,6 +2466,26 @@ struct SelectedPhotoPreview: View {
                 Text("Preview")
                     .font(.headline)
                 Spacer()
+
+                if isHistogramVisible {
+                    Picker("ヒストグラム", selection: $histogramMode) {
+                        ForEach(HistogramMode.allCases) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
+                    .help("ヒストグラムの種類")
+                }
+
+                Button {
+                    isHistogramVisible.toggle()
+                } label: {
+                    Image(systemName: "chart.bar.xaxis")
+                        .foregroundStyle(isHistogramVisible ? Color.accentColor : Color.secondary)
+                }
+                .help(isHistogramVisible ? "ヒストグラムを隠す" : "ヒストグラムを表示")
 
                 Button {
                     if let photo {
@@ -2507,6 +2529,17 @@ struct SelectedPhotoPreview: View {
                         }
                 }
                 
+                if isHistogramVisible {
+                    Divider()
+                    PhotoHistogramView(
+                        url: photo.url,
+                        allowsComputation: !viewModel.isArrowKeyNavigationActive,
+                        mode: histogramMode
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                }
+
                 // Filename and date at bottom
                 VStack(alignment: .leading, spacing: 4) {
                     Divider()
