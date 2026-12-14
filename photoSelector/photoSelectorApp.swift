@@ -126,6 +126,9 @@ struct photoSelectorApp: App {
     @AppStorage("appearanceMode") private var appearanceMode = AppearanceMode.system.rawValue
     @FocusedValue(\.viewModel) private var viewModel: PhotoSorterViewModel?
     @FocusedValue(\.saveWindowLayoutDefaults) private var saveWindowLayoutDefaults
+    @AppStorage(PaneShortcutAction.grid.storageKey) private var gridPaneShortcut = PaneShortcutAction.grid.defaultStorageString
+    @AppStorage(PaneShortcutAction.keep.storageKey) private var keepPaneShortcut = PaneShortcutAction.keep.defaultStorageString
+    @AppStorage(PaneShortcutAction.discard.storageKey) private var discardPaneShortcut = PaneShortcutAction.discard.defaultStorageString
 
     init() {
         let tmp = FileManager.default.temporaryDirectory
@@ -143,6 +146,10 @@ struct photoSelectorApp: App {
                 .onChange(of: appearanceMode) { _, _ in applyAppearanceMode() }
         }
         .commands { appCommands }
+
+        Settings {
+            PaneShortcutSettingsView()
+        }
     }
 
     @CommandsBuilder
@@ -191,6 +198,12 @@ struct photoSelectorApp: App {
 
             Divider()
 
+            paneSelectButton(.keep, storage: keepPaneShortcut)
+            paneSelectButton(.discard, storage: discardPaneShortcut)
+            paneSelectButton(.grid, storage: gridPaneShortcut)
+
+            Divider()
+
             Button("全選択") {
                 viewModel?.selectAllCurrentContext()
             }
@@ -202,6 +215,20 @@ struct photoSelectorApp: App {
             }
             .keyboardShortcut("d", modifiers: [.command])
             .disabled(!(viewModel?.hasSelection ?? false))
+        }
+    }
+
+    @ViewBuilder
+    private func paneSelectButton(_ action: PaneShortcutAction, storage: String) -> some View {
+        let button = Button(action.title) {
+            viewModel?.activatePane(action.context)
+        }
+        .disabled(viewModel == nil)
+
+        if let shortcut = PaneShortcutAction.shortcut(from: storage)?.keyboardShortcut {
+            button.keyboardShortcut(shortcut)
+        } else {
+            button
         }
     }
 

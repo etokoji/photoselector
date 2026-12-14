@@ -101,6 +101,11 @@ Drag and drop:
 | ⌥ (Option) + → / ← | Expand / collapse the selected folder |
 | ⌘A | Select all items in the active pane |
 | ⌘D | Clear the current selection |
+| ⌥⌘1 | Make the Keep pane active |
+| ⌥⌘2 | Make the Discard pane active |
+| ⌥⌘0 | Make the thumbnail grid pane active |
+
+The pane-selection shortcuts can be changed or removed in Settings… (⌘,).
 
 ### Photo Actions
 

@@ -1252,6 +1252,25 @@ struct FolderPaneState: Identifiable, Equatable {
     func selectAllCurrentContext(deferred: Bool = false) {
         selectAll(in: selectionContext, deferred: deferred)
     }
+
+    /// Make the given pane (grid / keep / discard) the active selection context,
+    /// so that arrow-key navigation and selection commands apply to it.
+    /// Keeps the current primary selection if it already belongs to that pane,
+    /// otherwise selects the pane's first item (or nothing if the pane is empty).
+    func activatePane(_ context: SelectionContext) {
+        let ids = selectableIDs(for: context)
+        let primaryInPane = primarySelectedPhotoID.flatMap { selectableIndex(of: $0, in: context) } != nil
+        selectionContext = context
+        if primaryInPane {
+            selectedPhotoIDs = selectedPhotoIDs.filter { selectableIndex(of: $0, in: context) != nil }
+            return
+        }
+        if let first = ids.first {
+            selectSingle(first)
+        } else {
+            clearSelection()
+        }
+    }
 #if os(macOS)
     func createSubfolder(at parentURL: URL, named name: String, in panel: FolderPanelKind = .primary) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
